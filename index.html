@@ -1257,9 +1257,8 @@ function executeStep(updateUI_){
     case '|':{ const a=stackPopOrZero(); dx=0; dy=(a===0n)?1:-1; movePC(); break; }
     case '"':stringMode=true;movePC();break;
     case ':':{
-      // dup пустого стека → 0 (не меняя стек, если пуст — просто пушим 0)
-      const a=stack.length>0?stack[stack.length-1]:0n;
-      stackPush(a);movePC();break;
+      const a = stack.length>0 ? stack.pop() : 0n;
+      stackPush(a); stackPush(a);
     }
     case '\\':{ const a=stackPopOrZero(), b=stackPopOrZero(); stackPush(a); stackPush(b); movePC(); break; }
     case '$':stackPop();movePC();break;
