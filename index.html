@@ -1288,7 +1288,7 @@ function executeStep(updateUI_){
       break;
     }
     case 'p': {
-      const y=stackPopOrZero(), x=stackPopOrZero(), v=stackPopOrZero();
+      const v=stackPopOrZero(), y=stackPopOrZero(), x=stackPopOrZero();
       // v = 0 (или пустой стек) → пишем NUL в (0,0)
       // fallback на пробел — только для невалидных кодов (отрицательные, > 0x10FFFF, NaN)
       let codeNum = Number(v);
