@@ -1281,22 +1281,26 @@ function executeStep(updateUI_){
       movePC();break;}
     case '#':{ applyBridge(); break; }
     case 'g': {
-      const y=stackPopOrZero(), x=stackPopOrZero();
-      stackPush(
-        BigInt(getCell(normalizeX(Number(x)),normalizeY(Number(y))).codePointAt(0) || 0)
-      );
+      // Спецификация Befunge-93: pop y, pop x → push playfield[y][x]
+      const y = stackPopOrZero(), x = stackPopOrZero();
+      const ch = getCell(normalizeX(Number(x)), normalizeY(Number(y)));
+      // Пустая клетка — пробел (32). Код символа берём как code point.
+      const code = ch.codePointAt(0);
+      stackPush(BigInt(code === undefined ? 32 : code));
       movePC();
       break;
     }
+
     case 'p': {
-      const v=stackPopOrZero(), x=stackPopOrZero(), y=stackPopOrZero();
-      // v = 0 (или пустой стек) → пишем NUL в (0,0)
-      // fallback на пробел — только для невалидных кодов (отрицательные, > 0x10FFFF, NaN)
+      // Спецификация Befunge-93: pop y, pop x, pop v → playfield[y][x] = v
+      // Порядок извлечения: v (вершина), затем x, затем y.
+      const y = stackPopOrZero(), x = stackPopOrZero(), v = stackPopOrZero();
+      // (отрицательные → в диапазон 0..255), как это делает Befunge-93.
       let codeNum = Number(v);
-      if (!Number.isFinite(codeNum) || codeNum < 0) codeNum = 32;
-      let ch;
-      try { ch = String.fromCodePoint(codeNum); } catch(e) { ch = ' '; }
-      if (!ch) ch = ' ';
+      if (!Number.isFinite(codeNum)) codeNum = 0;
+      codeNum = ((Math.trunc(codeNum) % 256) + 256) % 256;
+      // NUL (0) — валидный символ, не заменяем на пробел.
+      const ch = String.fromCodePoint(codeNum);
       setCell(normalizeX(Number(x)), normalizeY(Number(y)), ch);
       movePC();
       break;
