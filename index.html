@@ -1259,6 +1259,8 @@ function executeStep(updateUI_){
     case ':':{
       const a = stack.length>0 ? stack.pop() : 0n;
       stackPush(a); stackPush(a);
+      movePC();
+      break;
     }
     case '\\':{ const a=stackPopOrZero(), b=stackPopOrZero(); stackPush(a); stackPush(b); movePC(); break; }
     case '$':stackPop();movePC();break;
@@ -1287,7 +1289,7 @@ function executeStep(updateUI_){
       break;
     }
     case 'p': {
-      const v=stackPopOrZero(), y=stackPopOrZero(), x=stackPopOrZero();
+      const v=stackPopOrZero(), x=stackPopOrZero(), y=stackPopOrZero();
       // v = 0 (или пустой стек) → пишем NUL в (0,0)
       // fallback на пробел — только для невалидных кодов (отрицательные, > 0x10FFFF, NaN)
       let codeNum = Number(v);
